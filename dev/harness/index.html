@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BK custom elements: preview harness</title>
+<script type="importmap">
+{
+  "imports": {
+    "backend/": "/src/backend/",
+    "public/": "/src/public/",
+    "wix-data": "/dev/test/stubs/wix-data.mjs",
+    "wix-web-module": "/dev/test/stubs/wix-web-module.mjs",
+    "wix-members-backend": "/dev/test/stubs/wix-members-backend.mjs",
+    "wix-crm-backend": "/dev/test/stubs/wix-crm-backend.mjs",
+    "@wix/essentials": "/dev/test/stubs/wix-essentials.mjs",
+    "@wix/media": "/dev/harness/stubs/wix-media.mjs",
+    "wix-location-frontend": "/dev/harness/stubs/wix-location-frontend.mjs",
+    "wix-members-frontend": "/dev/harness/stubs/wix-members-frontend.mjs"
+  }
+}
+</script>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; background: #e9e6df; color: #222; }
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 14px; background: #1b1b1b; color: #eee; }
+  .bar label { display: flex; gap: 6px; align-items: center; }
+  .bar select, .bar button { font: inherit; padding: 3px 6px; }
+  .bar .note { margin-left: auto; opacity: .65; font-size: 12px; }
+  .site-header { background: #fff; border-bottom: 1px solid #ddd; padding: 14px 24px; font: 700 15px Georgia, serif; letter-spacing: .12em; color: #243359; }
+  .site-header small { font: 12px system-ui; letter-spacing: 0; color: #888; margin-left: 12px; }
+  #stage { width: 100%; max-width: 100%; height: 760px; margin: 0 auto; background: #fff; overflow: hidden; resize: both; border-bottom: 1px dashed #bbb; }
+  #stage > * { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <label>Page <select id="page"></select></label>
+  <label>View as <select id="role"></select></label>
+  <button id="reset" type="button">Reset demo data</button>
+  <span class="note">Real elements + real backend code over in-memory data. The box below is a fixed-height element, like in the Wix editor (drag its corner to resize).</span>
+</div>
+<div class="site-header">BK PATTERNS <small>(site header: not part of the element)</small></div>
+<div id="stage"></div>
+<script src="/src/public/custom-elements/bk-portfolio.js"></script>
+<script src="/src/public/custom-elements/bk-admin.js"></script>
+<script type="module" src="/dev/harness/host.mjs"></script>
+</body>
+</html>
