@@ -1,0 +1,19 @@
+{
+  "devDependencies": {
+    "@wix/cli": "^1.0.0",
+    "@wix/eslint-plugin-cli": "^1.0.0",
+    "eslint": "^8.25.0",
+    "react": "16.14.0"
+  },
+  "dependencies": {
+    "@wix/media": "1.0.374",
+    "@wix/media-manager": "1.0.1",
+    "@wix/media-collections": "1.0.44",
+    "@wix/essentials": "1.0.15"
+  },
+  "scripts": {
+    "postinstall": "wix sync-types",
+    "dev": "wix dev",
+    "lint": "eslint ."
+  }
+}
