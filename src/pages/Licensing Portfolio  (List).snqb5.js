@@ -32,6 +32,3 @@ $w.onReady(function () {
     last = cur; // 0 or 1 selected
   });
 });
-	// Click "Run", or Preview your site, to execute your code
-
-});
