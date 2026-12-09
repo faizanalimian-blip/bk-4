@@ -6,7 +6,7 @@
 //   rejected  = Katarina said no
 import wixData from 'wix-data';
 import { currentMember } from 'wix-members-backend';
-import { COLLECTION_IDS, F, STATUS, STATES, ADMIN_CHECK, HONOR_LEGACY_WIX_ROLE, LEGACY_ROLE_NAME, ADMIN_ROLE_NAME } from 'backend/bk/config';
+import { COLLECTION_IDS, F, STATUS, STATES, HONOR_LEGACY_WIX_ROLE, LEGACY_ROLE_NAME, ADMIN_ROLE_NAME } from 'backend/bk/config';
 import { BkError } from 'backend/bk/errors';
 import { cleanStr } from 'backend/bk/text';
 
@@ -94,11 +94,5 @@ export async function assertMember() {
     return access;
 }
 
-// Used by every dashboard.web.js method. A no-op while ADMIN_CHECK is false (testing).
-export async function assertAdmin() {
-    if (!ADMIN_CHECK) return;
-    const names = await roleNames();
-    if (!names.some(n => n.toLowerCase() === ADMIN_ROLE_NAME.toLowerCase())) {
-        throw new BkError('NOT_ADMIN', 'This page is for the studio owner only.');
-    }
-}
+// There is no assertAdmin: the admin web methods (dashboard.web.js, dashboard-upload.web.js) are Permissions.Admin, so Wix
+// refuses the call for anyone who is not a site admin before our code runs. A dashboard page has no logged-in "member" anyway.

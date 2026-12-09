@@ -1,20 +1,19 @@
 // Web methods for Katarina's admin pages (Access / Collections / Artworks), called through
 // public/bk/admin-controller.js. All writes happen here, never from the browser.
 //
-// ADMIN SWITCH: while ADMIN_CHECK in backend/bk/config.js is false (testing as normal pages) these methods only need a
-// logged-in member. Set it to true before the pages go live: then every call also requires the site's Admin role.
+// SECURITY: every method here is Permissions.Admin, so Wix itself refuses the call unless the caller is a site admin (the owner
+// or a collaborator). There is no check of our own to maintain. The BK Admin dashboard page is the normal way in.
 //
 // Wix needs the function passed to webMethod() written inline (see portfolio.web.js).
-// WIX RULE: write the permission as Permissions.SiteMember (or .Anyone / .Admin) directly inside webMethod(...), never through a
+// WIX RULE: write the permission as Permissions.Admin (or .SiteMember / .Anyone) directly inside webMethod(...), never through a
 // variable, and write the function inline too. Wix reads these statically; with a variable it dropped EVERY method in the file
 // (the page then saw them all as undefined). dev/test/backend.test.mjs fails if this rule is broken.
 import { Permissions, webMethod } from 'wix-web-module';
 import wixData from 'wix-data';
 import {
-    COLLECTION_IDS, F, STATUS, CHOICES, SKU_HINT, SITE_URL, PAGES, ADMIN_CHECK, UPLOAD
+    COLLECTION_IDS, F, STATUS, CHOICES, SKU_HINT, SITE_URL, PAGES, UPLOAD
 } from 'backend/bk/config';
 import { run, BkError } from 'backend/bk/errors';
-import { assertAdmin } from 'backend/bk/access';
 import { emailBuyer } from 'backend/bk/notify';
 import { queryAll, findBySku } from 'backend/bk/store';
 import {
@@ -118,21 +117,21 @@ function parseYear(v, fields) {
 }
 
 // ---------- overview ----------
-export const getOverview = webMethod(Permissions.SiteMember, async (...args) => run(async () => {
+export const getOverview = webMethod(Permissions.Admin, async (...args) => run(async () => {
     const [access, cols, arts] = await Promise.all([
         queryAll(COLLECTION_IDS.ACCESS), queryAll(COLLECTION_IDS.COLLECTIONS), queryAll(COLLECTION_IDS.ARTWORKS)
     ]);
     const counts = { member: 0, requested: 0, approved: 0, rejected: 0 };
     access.forEach(r => { const s = r[A.status] || STATUS.MEMBER; if (counts[s] !== undefined) counts[s] += 1; });
     return {
-        adminCheck: ADMIN_CHECK, access: counts,
+        access: counts,
         collections: { total: cols.length, hidden: cols.filter(c => c[C.visible] !== true).length },
         artworks: { total: arts.length, hidden: arts.filter(a => a[W.visible] !== true).length }
     };
-}, args, assertAdmin));
+}, args));
 
 // ---------- access (approve / reject buyers) ----------
-export const listAccess = webMethod(Permissions.SiteMember, async (...args) => run(async (filter = {}) => {
+export const listAccess = webMethod(Permissions.Admin, async (...args) => run(async (filter = {}) => {
     const rows = (await queryAll(COLLECTION_IDS.ACCESS)).map(accessDto);
     const counts = { member: 0, requested: 0, approved: 0, rejected: 0 };
     rows.forEach(r => { if (counts[r.status] !== undefined) counts[r.status] += 1; });
@@ -143,9 +142,9 @@ export const listAccess = webMethod(Permissions.SiteMember, async (...args) => r
         .sort((a, b) => ((order[a.status] || 0) - (order[b.status] || 0)) ||
             (String(b.requestedAt || b.joinedAt).localeCompare(String(a.requestedAt || a.joinedAt))));
     return { items, counts };
-}, args, assertAdmin));
+}, args));
 
-export const setAccessStatus = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const setAccessStatus = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const status = cleanStr(input.status, 20);
     if (Object.values(STATUS).indexOf(status) < 0) throw new BkError('VALIDATION', 'Unknown status.');
     const row = await wixData.get(COLLECTION_IDS.ACCESS, cleanStr(input.id, 60), OPTS);
@@ -168,24 +167,24 @@ export const setAccessStatus = webMethod(Permissions.SiteMember, async (...args)
         if (status === STATUS.REJECTED && before !== STATUS.REJECTED) emailed = await emailBuyer('buyerRejected', saved[A.memberId], vars);
     }
     return { item: accessDto(saved), emailed };
-}, args, assertAdmin));
+}, args));
 
 // ---------- collections ----------
-export const listCollections = webMethod(Permissions.SiteMember, async (...args) => run(async () => {
+export const listCollections = webMethod(Permissions.Admin, async (...args) => run(async () => {
     const [cols, arts] = await Promise.all([queryAll(COLLECTION_IDS.COLLECTIONS), queryAll(COLLECTION_IDS.ARTWORKS)]);
     const items = cols
         .sort((a, b) => (toTime(b[C.year]) - toTime(a[C.year])) || naturalCompare(a[C.title], b[C.title]))
         .map(c => collectionRow(c, arts));
     return { items };
-}, args, assertAdmin));
+}, args));
 
-export const getCollectionForEdit = webMethod(Permissions.SiteMember, async (...args) => run(async (id) => {
+export const getCollectionForEdit = webMethod(Permissions.Admin, async (...args) => run(async (id) => {
     const c = await wixData.get(COLLECTION_IDS.COLLECTIONS, cleanStr(id, 60), OPTS);
     if (!c) throw new BkError('NOT_FOUND', 'Collection not found.');
     return collectionEdit(c);
-}, args, assertAdmin));
+}, args));
 
-export const saveCollection = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const saveCollection = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const id = cleanStr(input.id, 60);
     const fields = {};
     const title = cleanStr(input.title, 150);
@@ -229,17 +228,17 @@ export const saveCollection = webMethod(Permissions.SiteMember, async (...args) 
         saved = await wixData.insert(COLLECTION_IDS.COLLECTIONS, data, OPTS);
     }
     return { id: saved._id, item: collectionEdit(saved) };
-}, args, assertAdmin));
+}, args));
 
-export const setCollectionVisible = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const setCollectionVisible = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const c = await wixData.get(COLLECTION_IDS.COLLECTIONS, cleanStr(input.id, 60), OPTS);
     if (!c) throw new BkError('NOT_FOUND', 'Collection not found.');
     c[C.visible] = input.visible === true;
     await wixData.update(COLLECTION_IDS.COLLECTIONS, c, OPTS);
     return { id: c._id, visible: c[C.visible] };
-}, args, assertAdmin));
+}, args));
 
-export const deleteCollection = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const deleteCollection = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const id = cleanStr(input.id, 60);
     const c = await wixData.get(COLLECTION_IDS.COLLECTIONS, id, OPTS);
     if (!c) throw new BkError('NOT_FOUND', 'Collection not found.');
@@ -250,10 +249,10 @@ export const deleteCollection = webMethod(Permissions.SiteMember, async (...args
     }
     await wixData.remove(COLLECTION_IDS.COLLECTIONS, id, OPTS);
     return { id };
-}, args, assertAdmin));
+}, args));
 
 // ---------- artworks ----------
-export const listArtworks = webMethod(Permissions.SiteMember, async (...args) => run(async (filter = {}) => {
+export const listArtworks = webMethod(Permissions.Admin, async (...args) => run(async (filter = {}) => {
     const [cols, arts] = await Promise.all([queryAll(COLLECTION_IDS.COLLECTIONS), queryAll(COLLECTION_IDS.ARTWORKS)]);
     const colById = new Map(cols.map(c => [c._id, c]));
     const q = cleanStr(filter.q, 80).toLowerCase();
@@ -266,15 +265,15 @@ export const listArtworks = webMethod(Permissions.SiteMember, async (...args) =>
         .sort((a, b) => naturalCompare(a[W.sku], b[W.sku]))
         .map(a => artworkRow(a, colById));
     return { items, total: arts.length };
-}, args, assertAdmin));
+}, args));
 
-export const getArtworkForEdit = webMethod(Permissions.SiteMember, async (...args) => run(async (id) => {
+export const getArtworkForEdit = webMethod(Permissions.Admin, async (...args) => run(async (id) => {
     const a = await wixData.get(COLLECTION_IDS.ARTWORKS, cleanStr(id, 60), OPTS);
     if (!a) throw new BkError('NOT_FOUND', 'Artwork not found.');
     return artworkEdit(a);
-}, args, assertAdmin));
+}, args));
 
-export const saveArtwork = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const saveArtwork = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const id = cleanStr(input.id, 60);
     const fields = {};
     const title = cleanStr(input.title, 150);
@@ -319,35 +318,35 @@ export const saveArtwork = webMethod(Permissions.SiteMember, async (...args) => 
         saved = await wixData.insert(COLLECTION_IDS.ARTWORKS, data, OPTS);
     }
     return { id: saved._id, item: artworkEdit(saved) };
-}, args, assertAdmin));
+}, args));
 
-export const setArtworkVisible = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const setArtworkVisible = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const a = await wixData.get(COLLECTION_IDS.ARTWORKS, cleanStr(input.id, 60), OPTS);
     if (!a) throw new BkError('NOT_FOUND', 'Artwork not found.');
     a[W.visible] = input.visible === true;
     await wixData.update(COLLECTION_IDS.ARTWORKS, a, OPTS);
     return { id: a._id, visible: a[W.visible] };
-}, args, assertAdmin));
+}, args));
 
 // "Licensed: take down": the design leaves the portfolio straight away (visible = false) and the date is noted.
-export const takeDownArtwork = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const takeDownArtwork = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const a = await wixData.get(COLLECTION_IDS.ARTWORKS, cleanStr(input.id, 60), OPTS);
     if (!a) throw new BkError('NOT_FOUND', 'Artwork not found.');
     a[W.visible] = false;
     a[W.notes] = cleanStr((a[W.notes] ? a[W.notes] + '\n' : '') + 'Licensed: taken down ' + new Date().toISOString().slice(0, 10), 1000);
     await wixData.update(COLLECTION_IDS.ARTWORKS, a, OPTS);
     return { id: a._id, visible: false };
-}, args, assertAdmin));
+}, args));
 
-export const deleteArtwork = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const deleteArtwork = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const id = cleanStr(input.id, 60);
     if (!(await wixData.get(COLLECTION_IDS.ARTWORKS, id, OPTS))) throw new BkError('NOT_FOUND', 'Artwork not found.');
     await wixData.remove(COLLECTION_IDS.ARTWORKS, id, OPTS);
     return { id };
-}, args, assertAdmin));
+}, args));
 
 // ---------- data quality ----------
-export const checkSku = webMethod(Permissions.SiteMember, async (...args) => run(async (input = {}) => {
+export const checkSku = webMethod(Permissions.Admin, async (...args) => run(async (input = {}) => {
     const kind = input.kind === 'collection' ? 'collection' : 'artwork';
     const sku = cleanStr(input.sku, 40);
     if (!sku) return { available: false, formatOk: false, message: 'Enter a SKU.' };
@@ -359,10 +358,10 @@ export const checkSku = webMethod(Permissions.SiteMember, async (...args) => run
         return { available: false, formatOk, message: 'Already used by "' + name + '".' };
     }
     return { available: true, formatOk, message: formatOk ? 'Available.' : 'Available. Usual format: ' + (kind === 'collection' ? 'BK0701C1' : 'BK0701P1') + '.' };
-}, args, assertAdmin));
+}, args));
 
 // Values already in use (so "Smoky" and "Smokey" don't both appear in the buyers' dropdowns) + the fixed choices.
-export const getSuggestions = webMethod(Permissions.SiteMember, async (...args) => run(async () => {
+export const getSuggestions = webMethod(Permissions.Admin, async (...args) => run(async () => {
     const [cols, arts] = await Promise.all([queryAll(COLLECTION_IDS.COLLECTIONS), queryAll(COLLECTION_IDS.ARTWORKS)]);
     const flat = pick => [].concat.apply([], arts.map(a => arr(a[pick])));
     return {
@@ -374,7 +373,7 @@ export const getSuggestions = webMethod(Permissions.SiteMember, async (...args) 
         choices: CHOICES,
         upload: { maxImageMB: UPLOAD.MAX_IMAGE_MB, maxVideoMB: UPLOAD.MAX_VIDEO_MB, mime: UPLOAD.MIME_ALLOWED }
     };
-}, args, assertAdmin));
+}, args));
 
 // Uploads live in backend/dashboard-upload.web.js on purpose: they need @wix/media and @wix/essentials (wix install). Kept in
 // their own module, a missing package can only break uploads, never the rest of the admin.

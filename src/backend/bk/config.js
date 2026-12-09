@@ -41,12 +41,6 @@ export const F = {
 export const STATUS = { MEMBER: 'member', REQUESTED: 'requested', APPROVED: 'approved', REJECTED: 'rejected' };
 export const STATES = { VISITOR: 'visitor', ...STATUS };
 
-// ---------- ADMIN SWITCH ----------
-// While the admin pages are normal pages used for testing, this stays false: the admin web methods
-// then only need a logged-in member. BEFORE LIVE (when the pages become proper dashboard pages) set it
-// to true. Then every dashboard.web.js call also requires the site's Admin role.
-export const ADMIN_CHECK = false;
-
 // ---------- access rules ----------
 // Members who already hold the old Wix role "Approved Licensing Client" are treated as approved
 // (and copied into MemberAccess the first time they open the portfolio). Turn off once migrated.
@@ -74,7 +68,7 @@ export const PAGES = {
     portfolio: '/private-portfolio',
     collection: '/private-collection',
     artwork: '/private-artwork',
-    adminAccess: '/bk-admin-access'
+    adminAccess: '/bk-admin' // the BK Admin dashboard page (the link in the "new request" e-mail)
 };
 
 // ---------- e-mail (Wix Triggered Emails) ----------
@@ -82,9 +76,9 @@ export const PAGES = {
 // publish. The HTML files and the variable lists live in the untracked "email-templates" folder next to this repo.
 // A template that does not exist yet (or an empty ID) means that e-mail is skipped and logged; nothing breaks, and
 // requests and enquiries are always saved in the CMS first.
-// TESTING: ADMIN_NOTIFY_EMAIL is the studio's real inbox. Point it at your own address while you test, then set it back.
-// TODO(before live): set back to 'contact@bkpatterns.com' (currently the developer's test address).
-export const ADMIN_NOTIFY_EMAIL = 'faizanalimian@gmail.com';
+// ADMIN_NOTIFY_EMAIL is the studio's real inbox (confirmed by the client): new access requests and enquiries go here.
+// To test the e-mails with your own address, change it, then change it back.
+export const ADMIN_NOTIFY_EMAIL = 'contact@bkpatterns.com';
 export const EMAIL_TEMPLATES = {
     adminAccessRequest: 'bk_admin_access_request',     // to Katarina: a buyer asked for access
     adminEnquiry: 'bk_admin_enquiry',                  // to Katarina: licensing / adaptation enquiry

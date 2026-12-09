@@ -446,6 +446,20 @@ test('every web method states its permission inline (Wix reads it statically; a 
     }
 });
 
+test('every admin web method is Permissions.Admin (Wix refuses non-admins) and none relies on a role check of our own', async () => {
+    const fs = await import('node:fs');
+    const dir = new URL('../../src/backend/', import.meta.url);
+    for (const name of ['dashboard.web.js', 'dashboard-upload.web.js']) {
+        const src = fs.readFileSync(new URL(name, dir), 'utf8').split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
+        const calls = [...src.matchAll(/webMethod\(\s*([^,)]*)/g)].map(m => m[1].trim());
+        assert.ok(calls.length >= 2, name + ' has web methods');
+        for (const arg of calls) assert.equal(arg, 'Permissions.Admin', name + ': every admin method must be Permissions.Admin, found "' + arg + '"');
+        assert.ok(!/assertAdmin/.test(src), name + ' must not call a role check of its own');
+    }
+    const portfolioSrc = fs.readFileSync(new URL('portfolio.web.js', dir), 'utf8');
+    assert.ok(!/Permissions\.Admin/.test(portfolioSrc.split('\n').filter(l => !l.trim().startsWith('//')).join('\n')), 'buyer methods are not admin-only');
+});
+
 test('landing data: locked people get only counts and category names; the member gets their own profile; approved gets a last-updated date', async () => {
     const v = (await portfolio.getAccessState()).data;
     assert.equal(v.state, 'visitor');

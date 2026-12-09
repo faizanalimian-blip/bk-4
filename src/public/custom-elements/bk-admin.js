@@ -29,7 +29,7 @@
     // ---------- constants ----------
     const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Libre+Baskerville:wght@400;700&display=swap';
     const DEFAULT_PAGES = {
-        adminAccess: '/bk-admin-access',
+        adminAccess: '/bk-admin',
         portfolio: '/private-portfolio', collection: '/private-collection', artwork: '/private-artwork'
     };
     const DEFAULT_STATIC_BASE = 'https://static.wixstatic.com/media';
@@ -987,10 +987,8 @@ fieldset.group > legend { padding: 0 .6rem; font-family: var(--label); font-size
             await this.showMain();
         }
         showBlocked(r) {
-            if (r.code === 'NOT_ADMIN') {
-                this.setMain('<section class="page"><div class="empty"><h2>This page is for the studio owner</h2><p>Please sign in with the studio owner’s account to manage the portfolio.</p><button type="button" class="btn btn--gold" data-act="login">Sign In</button></div></section>');
-            } else if (r.code === 'NO_ACCESS' || r.code === 'NOT_LOGGED_IN') {
-                // While the admin check is off (testing) any logged-in member can use this page, so this only means "not logged in yet".
+            if (r.code === 'NO_ACCESS' || r.code === 'NOT_LOGGED_IN') {
+                // Only seen on the open fallback page: Wix refuses the admin methods for anyone who is not signed in as a site admin.
                 this.setMain('<section class="page"><div class="empty"><h2>Please sign in</h2><p>Sign in to manage the portfolio.</p><button type="button" class="btn btn--gold" data-act="login">Sign In</button></div></section>');
             } else this.showError(r);
         }
@@ -1014,8 +1012,7 @@ fieldset.group > legend { padding: 0 .6rem; font-family: var(--label); font-size
                 '<nav class="tabs" aria-label="Admin sections">' + tabs.map(t =>
                     '<a class="tab" href="#" data-view="' + t[0] + '"' + (t[0] === this.pageKey ? ' aria-current="page"' : '') + '>' + t[1] +
                     (t[0] === 'adminAccess' && pend ? ' <span class="badge" aria-label="' + plural(pend, 'request', 'requests') + ' waiting">' + pend + '</span>' : '') + '</a>').join('') + '</nav>' +
-                '<a class="viewsite" href="' + esc(p.portfolio) + '" data-nav>View portfolio ↗</a></div></div>' +
-                (this.ov && this.ov.adminCheck === false ? '<div class="notice" role="status">Testing mode: the admin check is switched off.</div>' : '');
+                '<a class="viewsite" href="' + esc(p.portfolio) + '" data-nav>View portfolio ↗</a></div></div>';
         }
         syncBadge(requested) {
             if (!this.ov) this.ov = { access: {} };

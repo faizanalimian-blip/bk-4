@@ -36,7 +36,7 @@ For each page: **Add Elements > Embed Code > Custom Element**, **Choose Source >
 | Private Portfolio (`/private-portfolio`) | `public/custom-elements/bk-portfolio.js` | `bk-portfolio` | `portfolio` |
 | Private Collection (`/private-collection`) | `public/custom-elements/bk-portfolio.js` | `bk-collection` | `collection` |
 | Private Artwork (`/private-artwork`) | `public/custom-elements/bk-portfolio.js` | `bk-artwork` | `artwork` |
-| BK Admin Access (`/bk-admin-access`, open test page) | `public/custom-elements/bk-admin.js` | `bk-admin` | `adminAccess` |
+| BK Admin Access (`/bk-admin-access`, fallback page) | `public/custom-elements/bk-admin.js` | `bk-admin` | `adminAccess` |
 | **BK Admin** (DASHBOARD page, `/bk-admin`) | `public/custom-elements/bk-admin.js` | `bk-admin` | `adminAccess` |
 
 The page code is already in the repo, so nothing else to write.
@@ -46,7 +46,7 @@ The page code is already in the repo, so nothing else to write.
 **Page settings (every page).**
 - Turn **off** "Let search engines index this page" (SEO panel). Do not add the pages to any menu until go-live.
 - The three buyer pages stay **public** (no members-only permission). A members-only page would show Wix's own sign-up screen instead of ours; the real protection is in the backend, which returns nothing unless the person is approved.
-- The admin: **BK Admin** is a Wix *dashboard* page (only the owner and collaborators can open it; it shows in the dashboard after the site is published). Give the element 100% width and a tall height there too. The open page `/bk-admin-access` stays for testing until go-live; delete it after (or keep it if the client wants it: it then works only for the site owner signed in on the site). Neither page goes in a menu. The old BK Admin – Collections and BK Admin – Artworks pages are no longer used: delete them in the editor. See "Before going live".
+- The admin: **BK Admin** is a Wix *dashboard* page (only the owner and collaborators can open it; it shows in the dashboard after the site is published). Give the element 100% width and a tall height there too. The admin web methods are `Permissions.Admin`, so the open page `/bk-admin-access` is only a fallback: delete it once the dashboard page is verified (or keep it if the client wants it: it then works only for a site admin signed in on the site). Neither page goes in a menu. The old BK Admin – Collections and BK Admin – Artworks pages are no longer used: delete them in the editor. See "Before going live".
 
 Collection and artwork links look like `/private-collection?sku=BK0701C1`; the page code reads `sku` for you.
 
@@ -98,12 +98,13 @@ Two shortcuts, both in `config.js`: members who already hold the old Wix role **
 
 ## 6. Before going live
 
-0. Switch off the testing helpers: `DEBUG = false` in `public/bk/pages.js` (removes the console logging and the "Technical details" box), and set `ADMIN_NOTIFY_EMAIL` back to `contact@bkpatterns.com`.
-1. **Admin security switch (one push, at publish time):** every web method in `backend/dashboard.web.js` and `backend/dashboard-upload.web.js` changes from `Permissions.SiteMember` to **`Permissions.Admin`** (Wix then refuses the call for anyone who is not a site admin), the member-role check in `assertAdmin` goes, `ADMIN_CHECK = true` (removes the "Testing mode" banner) and `PAGES.adminAccess` / the `adminUrl` in the admin e-mail point to the dashboard page `/bk-admin`. Until then the admin web methods only require a logged-in member, so anyone logged in who finds them could approve themselves or edit content. Do not publish before this is in.
-2. Not done earlier on purpose: a dashboard page only exists after publishing, so switching first would lock you out of the admin while testing.
-3. Delete every row starting with **SAMPLE** (collections, artworks, member access).
-4. Confirm `REPLY_TIME_TEXT` with the client.
-5. Go-live steps from the brief: remove the old public Artworks / Collection / Licensing Portfolio pages, add 301 redirects, lock `Artworks`, `Portfolio`, `Items` to Admin read, rename the Private Portfolio page slug to the final one.
+Done on 2026-12-09, after the client published the site: **admin security switch** (every method in `backend/dashboard.web.js` and `backend/dashboard-upload.web.js` is now `Permissions.Admin`, so Wix refuses the call for anyone who is not a site admin; the old member-role check and the "Testing mode" banner are gone; `PAGES.adminAccess` and the `adminUrl` in the admin e-mail point to the dashboard page `/bk-admin`), `DEBUG = false`, and `ADMIN_NOTIFY_EMAIL = 'contact@bkpatterns.com'`. These reach the live site only on the next Publish.
+
+Still to do:
+
+1. Delete every row starting with **SAMPLE** (collections, artworks, member access).
+2. Confirm `REPLY_TIME_TEXT` with the client.
+3. Go-live day (only once her content is in the new tables and she has approved it, per the brief): remove the old public Artworks / Collection / Licensing Portfolio pages, add 301 redirects, lock `Artworks`, `Portfolio`, `Items` to Admin read, rename the Private Portfolio page slug to the final one.
 
 ## 7. Uploads
 
