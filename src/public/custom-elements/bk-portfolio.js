@@ -1572,7 +1572,7 @@ ul,ol{margin:0;padding:0;list-style:none}
                 (tags.length ? '<dt>Suited to</dt><dd>' + chips(tags) + '</dd>' : '') +
                 '</dl>' +
                 '<div class="cta-row"><button type="button" class="btn" data-act="enquire" data-type="licensing"' + enquireAttrs + '>Licensing enquiry ' + I.arrowR + '</button></div>' +
-                '<div class="adapt-note"><p>Need a different colour or scale? Ask about an adaptation.</p>' +
+                '<div class="adapt-note"><p>Need a design scale adjustment, different colour, colour separation, indexing or Pantone colour matching? Ask about an adaptation.</p>' +
                 '<div><button type="button" class="btn btn--ghost btn--sm" data-act="enquire" data-type="adaptation"' + enquireAttrs + '>Ask about an adaptation</button></div></div>' +
                 '<p class="cta-note">Enquiries go straight to Katarína with the SKU attached.</p>' +
                 '</div></div>' +
