@@ -267,7 +267,7 @@ a { color: var(--navy); text-decoration-color: var(--gold-line); text-underline-
 .empty { text-align: center; padding: 2.6rem 1.2rem; color: var(--ink-soft); border: 1px dashed var(--grey-2); background: rgba(255, 255, 255, .5); }
 .empty h2 { margin: 0 0 .4rem; font-weight: 400; color: var(--navy); font-size: 1.2rem; }
 .empty p { margin: .2rem auto 1rem; max-width: 34rem; font-size: .93rem; }
-.skel { display: grid; gap: .9rem; padding: 1.8rem 1.2rem; max-width: 1120px; margin: 0 auto; }
+.skel { display: grid; gap: .9rem; align-content: start; width: 100%; min-height: clamp(480px, 74vh, 780px); padding: 1.8rem 1.2rem; max-width: 1120px; margin: 0 auto; }
 .skel i { display: block; height: 84px; background: linear-gradient(90deg, #efe6d4 25%, #f8f1e2 50%, #efe6d4 75%); background-size: 200% 100%; animation: sh 1.5s ease-in-out infinite; border: 1px solid var(--paper-edge); }
 .skel i:first-child { height: 40px; width: 38%; }
 @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
@@ -880,7 +880,7 @@ fieldset.group > legend { padding: 0 .6rem; font-family: var(--label); font-size
         focus() { this.$in.focus(); }
     }
 
-    const SKELETON = '<div class="skel" aria-busy="true" aria-label="Loading"><i></i><i></i><i></i><i></i></div>';
+    const SKELETON = '<div class="skel" aria-busy="true" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
 
     // =====================================================================
     // Shared base: RPC bridge, chrome (top bar), dialogs, toast, form helpers

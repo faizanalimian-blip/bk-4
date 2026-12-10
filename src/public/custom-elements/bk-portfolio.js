@@ -409,10 +409,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .lb__count{position:absolute;left:0;right:0;bottom:.9rem;text-align:center;font-family:var(--label);font-size:.78rem;letter-spacing:.18em;color:#dcd3bd}
 
 /* ---- loading ---- */
-.sk{display:grid;gap:1.2rem;padding:clamp(1.5rem,5cqi,2.6rem) var(--gutter);max-width:var(--wrap);margin:0 auto}
+.sk{display:grid;gap:1.2rem;align-content:start;width:100%;min-height:clamp(520px,78vh,820px);padding:clamp(1.5rem,5cqi,2.6rem) var(--gutter);max-width:var(--wrap);margin:0 auto}
 .sk i{display:block;border-radius:2px;background:linear-gradient(90deg,#efe6d4 25%,#f8f1e3 50%,#efe6d4 75%);background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .sk__row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+@container bk (max-width:720px){.sk__row{grid-template-columns:repeat(2,1fr)}.sk__row i:nth-child(n+7){display:none}}
 
 /* ---- landing: the prototype's entry screen (heading, swatches hanging on a gold rail, then a card for this person's state) ---- */
 .eyebrow svg{width:14px;height:14px;flex:none}
@@ -929,7 +930,8 @@ ul,ol{margin:0;padding:0;list-style:none}
         renderLoading() {
             this.destroyGalleries();
             this.$c.innerHTML = '<div class="sk" aria-busy="true" aria-label="Loading"><i style="height:3rem;width:min(100%,340px)"></i><i style="height:1.1rem;width:min(100%,520px)"></i>' +
-                '<div class="sk__row"><i style="aspect-ratio:1"></i><i style="aspect-ratio:1"></i><i style="aspect-ratio:1"></i><i style="aspect-ratio:1"></i></div></div>';
+                '<i style="height:2.8rem;width:100%;margin-top:.6rem"></i>' +
+                '<div class="sk__row">' + '<i style="aspect-ratio:1"></i>'.repeat(8) + '</div></div>';
         }
 
         renderError(message) {
